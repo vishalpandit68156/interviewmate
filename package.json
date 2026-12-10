@@ -1,13 +1,15 @@
 {
   "name": "interviewmate",
   "productName": "InterviewMate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Real-time AI interview assistant (college project) - live transcription + short human-style answers in a floating overlay",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --mac --arm64",
-    "dist:intel": "electron-builder --mac --x64"
+    "dist:intel": "electron-builder --mac --x64",
+    "deploy": "electron-builder --mac dir --arm64 && (pkill -x InterviewMate || true) && rm -rf /Applications/InterviewMate.app && ditto dist/mac-arm64/InterviewMate.app /Applications/InterviewMate.app && open -a InterviewMate",
+    "deploy:intel": "electron-builder --mac dir --x64 && (pkill -x InterviewMate || true) && rm -rf /Applications/InterviewMate.app && ditto dist/mac/InterviewMate.app /Applications/InterviewMate.app && open -a InterviewMate"
   },
   "author": "Vishal",
   "license": "MIT",
@@ -18,10 +20,16 @@
   "build": {
     "appId": "com.vishal.interviewmate",
     "productName": "InterviewMate",
-    "files": ["main.js", "preload.js", "renderer/**/*"],
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*"
+    ],
     "mac": {
       "category": "public.app-category.productivity",
-      "target": ["dmg"],
+      "target": [
+        "dmg"
+      ],
       "identity": null,
       "extendInfo": {
         "NSMicrophoneUsageDescription": "InterviewMate needs the microphone to transcribe your side of the conversation.",

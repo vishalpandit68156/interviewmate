@@ -169,3 +169,7 @@ legend { color: var(--muted); font-size: 11px; text-transform: uppercase; letter
 .history .item .t { font-weight: 600; }
 .history .item .m { color: var(--muted); font-size: 11px; margin-top: 2px; }
 .detail { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+
+.stopbtn { background: var(--danger); color: #fff; border: none; border-radius: 8px; font-size: 11px; font-weight: 700; padding: 4px 9px; cursor: pointer; margin-right: 4px; }
+.bar-actions { align-items: center; }
+.qa .a.stopped { color: var(--muted); font-style: italic; }

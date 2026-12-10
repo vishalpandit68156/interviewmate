@@ -19,6 +19,12 @@ Real-time AI interview assistant (college project). Ye call ki awaaz sunta hai, 
 - Node.js 20+ → https://nodejs.org
 - OpenAI API key → https://platform.openai.com/api-keys (minimum $5 credit)
 
+## One-command install / update (Apple Silicon Mac)
+```bash
+cd ~/Downloads && (git clone https://github.com/vishalpandit68156/interviewmate interviewmate-latest || git -C interviewmate-latest pull) && cd interviewmate-latest && npm install && npm run deploy
+```
+Ye latest code laata hai, app build karta hai, `/Applications/InterviewMate.app` replace karta hai aur app khol deta hai. Intel Mac: last mein `npm run deploy:intel`.
+
 ## Setup (pehli baar)
 ```bash
 cd interviewmate
@@ -56,6 +62,7 @@ Permission dene ke baad app ek baar band karke dobara kholo.
 | ⌘⇧S | Screen ka sawaal solve karo |
 | ⌘⇧A | Quick Answer: screen padh ke option batao |
 | ⌘⇧V | Quick Answer: clipboard wala MCQ solve karo |
+| Esc / ⌘⇧X | Chal raha answer stop karo |
 | ⌘⇧H | Window hide/show |
 | ⌘⇧M | Click-through on/off |
 | ⌘⇧ + arrows | Window move karo |

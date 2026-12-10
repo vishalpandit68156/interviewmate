@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('api', {
   quickScreen: () => ipcRenderer.invoke('mcq:quickScreen'),
   onQuickScreen: on('ui:quickScreen'),
   onQuickClipboard: on('ui:quickClipboard'),
+  onStopAll: on('ui:stopAll'),
 
   saveSession: (s) => ipcRenderer.invoke('sessions:save', s),
   listSessions: () => ipcRenderer.invoke('sessions:list'),

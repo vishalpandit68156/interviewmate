@@ -125,11 +125,15 @@ window.api.onDelta(({ requestId, delta }) => {
   s.el.innerHTML = renderMarkdown(s.text);
   scrollFeed(s.el.closest('.feed'));
 });
-window.api.onDone(({ requestId, text }) => {
+window.api.onDone(({ requestId, text, aborted }) => {
   const s = streams.get(requestId);
   if (!s) return;
   streams.delete(requestId);
   s.onDone(text);
+  if (aborted) {
+    s.el.classList.remove('thinking');
+    if (!text) { s.el.textContent = '(stopped)'; s.el.classList.add('stopped'); }
+  }
   setStatus(listening ? 'listening' : '', listening ? 'Listening' : 'Idle');
 });
 window.api.onError(({ requestId, error }) => {
@@ -138,6 +142,14 @@ window.api.onError(({ requestId, error }) => {
   banner(error, true);
   setStatus('error', 'Error');
 });
+
+// ---------------- Stop ----------------
+function stopAll() {
+  for (const id of streams.keys()) window.api.cancel(id);
+  clearTimeout(answerTimer);
+  setStatus(listening ? 'listening' : '', listening ? 'Listening' : 'Idle');
+}
+setInterval(() => { $('#btnStop').hidden = streams.size === 0; }, 250);
 
 // ---------------- Live listening ----------------
 function scheduleAnswer() {
@@ -241,6 +253,7 @@ async function solveScreen() {
   const res = await window.api.screenshot(requestId);
   if (res.error) { banner(res.error, true); setStatus('error', 'Error'); return; }
   const card = makeCard($('#feed'), { q: 'Screen question', tag: '📷', img: res.preview });
+  setStatus('thinking', 'Solving…');
   const aEl = card.querySelector('.a');
   aEl.classList.add('thinking');
   const item = { id: uid(), kind: 'shot', q: 'Screen question', a: '', ts: Date.now() };
@@ -456,6 +469,9 @@ async function init() {
   };
   $('#clickThrough').onchange = (e) => window.api.setClickThrough(e.target.checked);
 
+  $('#btnStop').onclick = stopAll;
+  window.api.onStopAll(stopAll);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && streams.size) stopAll(); });
   window.api.onAnswerNow(() => { if (pendingQ) fireAnswer(); else $('#askInput').focus(); });
   window.api.onScreenshot(solveScreen);
   window.api.onToggleListen(toggleListen);

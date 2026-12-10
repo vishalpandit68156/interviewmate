@@ -115,6 +115,10 @@ function registerShortcuts() {
   S('CommandOrControl+Shift+Return', () => win.webContents.send('ui:answerNow'));
   S('CommandOrControl+Shift+S', () => win.webContents.send('ui:screenshot'));
   S('CommandOrControl+Shift+L', () => win.webContents.send('ui:toggleListen'));
+  S('CommandOrControl+Shift+X', () => {
+    for (const c of activeStreams.values()) c.abort();
+    win.webContents.send('ui:stopAll');
+  });
   S('CommandOrControl+Shift+A', () => win.webContents.send('ui:quickScreen'));
   S('CommandOrControl+Shift+V', () => win.webContents.send('ui:quickClipboard', clipboard.readText()));
   const move = (dx, dy) => { const [x, y] = win.getPosition(); win.setPosition(x + dx, y + dy); };
@@ -177,6 +181,10 @@ async function streamChat({ requestId, model, messages, maxTokens = 500 }) {
   const controller = new AbortController();
   activeStreams.set(requestId, controller);
   let full = '';
+  let timedOut = '';
+  // No first word within 45s, or longer than 2 min in total -> stop with a clear error.
+  const firstTimer = setTimeout(() => { timedOut = 'No reply from OpenAI in 45 seconds. Internet ya API key check karo, phir dobara try karo.'; controller.abort(); }, 45000);
+  const totalTimer = setTimeout(() => { timedOut = 'Answer took more than 2 minutes, stopped.'; controller.abort(); }, 120000);
   try {
     const res = await fetch(`${OPENAI}/chat/completions`, {
       method: 'POST',
@@ -199,20 +207,26 @@ async function streamChat({ requestId, model, messages, maxTokens = 500 }) {
         if (!t.startsWith('data:')) continue;
         const data = t.slice(5).trim();
         if (data === '[DONE]') continue;
-        try {
-          const delta = JSON.parse(data).choices?.[0]?.delta?.content;
+        let parsed;
+        try { parsed = JSON.parse(data); } catch { continue; }
+        if (parsed.error) throw new Error(parsed.error.message || 'OpenAI error');
+        {
+          const delta = parsed.choices?.[0]?.delta?.content;
           if (delta) {
+            if (!full) clearTimeout(firstTimer);
             full += delta;
             win?.webContents.send('ai:delta', { requestId, delta });
           }
-        } catch {}
+        }
       }
     }
     win?.webContents.send('ai:done', { requestId, text: full });
   } catch (e) {
-    if (e.name === 'AbortError') win?.webContents.send('ai:done', { requestId, text: full, aborted: true });
+    if (timedOut) win?.webContents.send('ai:error', { requestId, error: timedOut });
+    else if (e.name === 'AbortError') win?.webContents.send('ai:done', { requestId, text: full, aborted: true });
     else win?.webContents.send('ai:error', { requestId, error: e.message });
   } finally {
+    clearTimeout(firstTimer); clearTimeout(totalTimer);
     activeStreams.delete(requestId);
   }
 }
@@ -311,7 +325,8 @@ async function jsonChat(model, system, user, temperature = 0.2) {
       model, temperature,
       response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }]
-    })
+    }),
+    signal: AbortSignal.timeout(45000)
   });
   if (!res.ok) throw new Error(`(${res.status}) ${(await res.text()).slice(0, 200)}`);
   const json = await res.json();
@@ -386,14 +401,15 @@ ipcMain.handle('mcq:quickScreen', async () => {
             { type: 'image_url', image_url: { url: img, detail: 'high' } }
           ] }
         ]
-      })
+      }),
+      signal: AbortSignal.timeout(60000)
     });
     if (!res.ok) throw new Error(`(${res.status}) ${(await res.text()).slice(0, 200)}`);
     const json = await res.json();
     return { ...JSON.parse(json.choices[0].message.content), ms: Date.now() - t0 };
   } catch (e) {
     if (wasVisible && !win.isVisible()) win.showInactive();
-    return { error: e.message };
+    return { error: e.name === 'TimeoutError' ? 'Screen read timed out (60s). Dobara try karo.' : e.message };
   }
 });
 
