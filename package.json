@@ -1,0 +1,33 @@
+{
+  "name": "interviewmate",
+  "productName": "InterviewMate",
+  "version": "1.0.0",
+  "description": "Real-time AI interview assistant (college project) - live transcription + short human-style answers in a floating overlay",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac --arm64",
+    "dist:intel": "electron-builder --mac --x64"
+  },
+  "author": "Vishal",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^39.6.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.vishal.interviewmate",
+    "productName": "InterviewMate",
+    "files": ["main.js", "preload.js", "renderer/**/*"],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": ["dmg"],
+      "identity": null,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "InterviewMate needs the microphone to transcribe your side of the conversation.",
+        "NSAudioCaptureUsageDescription": "InterviewMate listens to call audio to transcribe the interviewer's questions.",
+        "NSScreenCaptureUsageDescription": "InterviewMate captures system audio and screenshots of questions."
+      }
+    }
+  }
+}
