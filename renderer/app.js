@@ -158,7 +158,7 @@ function scheduleAnswer() {
   answerTimer = setTimeout(() => {
     if (sysListener && sysListener.speaking) return scheduleAnswer(); // interviewer still talking
     fireAnswer();
-  }, 500);
+  }, 250);
 }
 function fireAnswer() {
   clearTimeout(answerTimer);

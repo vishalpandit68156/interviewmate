@@ -32,7 +32,7 @@ const DEFAULTS = {
   captureSystem: true,
   captureMic: false,
   autoAnswer: true,
-  silenceMs: 900,
+  silenceMs: 700,
   opacity: 0.92,
   privacyMode: false                // hides window from screen capture (macOS sharingType none)
 };
@@ -156,17 +156,17 @@ async function transcribe(audioBuffer, mime) {
 
 function systemPrompt(s) {
   const len = s.answerStyle === 'medium'
-    ? '4 to 6 short sentences'
-    : '2 to 4 short sentences';
+    ? '3 to 5 short sentences'
+    : '1 to 3 short sentences';
   const lang = s.answerLanguage === 'hinglish'
     ? 'Reply in natural Hinglish (Hindi words in Roman script mixed with English), the way an Indian candidate actually speaks.'
-    : 'Reply in simple spoken English, the way an Indian candidate naturally speaks in an interview.';
+    : 'Reply in very simple spoken English. Use easy, everyday words and short sentences. No big or fancy words. It should sound like a normal person talking, not like a textbook.';
   return [
-    'You are helping a job candidate during an interview. You write the exact words the candidate will say out loud.',
-    `Speak in first person as the candidate. ${lang}`,
-    `Length: ${len}. Give the direct answer first, then one concrete example from the candidate's resume if relevant.`,
-    'Sound human and conversational: no bullet points, no headings, no markdown, no "Great question", no filler, no going around in circles.',
-    'If it is a technical question, answer correctly and simply, like explaining to a colleague. If code is truly needed, give a very short snippet.',
+    'You are helping a job candidate during an interview. You write the exact words the candidate will say out loud, so they can just read it.',
+    `Speak in first person as the candidate ("I", "my"). ${lang}`,
+    `Keep it SHORT and quick: ${len}. Give the direct answer in the very first sentence, then at most one short example from the candidate's resume if it fits.`,
+    'Sound human and relaxed, like a real person speaking: no bullet points, no headings, no markdown, no "Great question", no filler, no repeating the question, no going around in circles.',
+    'If it is a technical question, answer correctly but in the simplest words, like explaining to a friend. Only give a tiny code snippet if code is truly needed.',
     'Never invent companies, degrees or numbers that are not in the resume. If the resume lacks it, answer generally and honestly.',
     'If the transcript is not a question (small talk, greeting), give a short natural reply the candidate can say.',
     s.resume ? `\nCANDIDATE RESUME:\n${s.resume}` : '',
@@ -265,7 +265,7 @@ ipcMain.handle('ai:answer', (_e, { requestId, question, history }) => {
     if (h.a) messages.push({ role: 'assistant', content: h.a });
   }
   messages.push({ role: 'user', content: `Interviewer: ${question}` });
-  streamChat({ requestId, model: s.answerModel, messages, maxTokens: s.answerStyle === 'medium' ? 400 : 250 });
+  streamChat({ requestId, model: s.answerModel, messages, maxTokens: s.answerStyle === 'medium' ? 350 : 160 });
   return { ok: true };
 });
 
